@@ -149,7 +149,7 @@
   .selbar #selClear{margin-left:0;border-color:var(--line);color:var(--dim)}
   #groupsScreen{width:100%;max-width:440px;display:none}
   .groups-head{color:var(--dim);font-size:13px;margin:0 0 14px;line-height:1.45}
-  .grow{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .grow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
   .gname{flex:1;min-width:0;font-size:15px;font-weight:600}
   .gname .gcount{color:var(--dim);font-weight:400;font-size:13px;margin-left:6px}
   .grow .gtrain{border:1px solid var(--ok);color:var(--ok);background:none;border-radius:8px;
@@ -960,17 +960,31 @@ function renderGroups(){
     html += '<div class="grow">' +
       '<div class="gname">' + escapeHtml(g.name) + '<span class="gcount">' + g.ids.length + ' кл.</span></div>' +
       '<button class="gtrain" data-train="' + gi + '">▶ Тренировать</button>' +
+      '<button class="gicon" data-rename="' + gi + '" aria-label="Переименовать подборку ' + escapeHtml(g.name) + '">✎</button>' +
       '<button class="gicon" data-clear="' + gi + '">Очистить</button>' +
-      '<button class="gicon" data-del="' + gi + '">✕</button>' +
+      '<button class="gicon" data-del="' + gi + '" aria-label="Удалить подборку ' + escapeHtml(g.name) + '">✕</button>' +
     '</div>';
   });
   groupsList.innerHTML = html;
 }
 groupsScreen.addEventListener("click", (e) => {
   const tr = e.target.getAttribute("data-train");
+  const rn = e.target.getAttribute("data-rename");
   const cl = e.target.getAttribute("data-clear");
   const dl = e.target.getAttribute("data-del");
   if(tr !== null){ startDrill(groups[+tr]); return; }
+  if(rn !== null){
+    const group = groups[+rn];
+    let name = prompt("Новое название подборки:", group.name);
+    if(name === null) return;
+    name = name.trim();
+    if(!name){ alert("Название подборки не может быть пустым."); return; }
+    if(groups.some(g => g !== group && g.name === name)){
+      alert("Подборка с таким названием уже существует."); return;
+    }
+    group.name = name; saveGroups(); renderGroups();
+    return;
+  }
   if(cl !== null){ if(confirm('Очистить подборку «' + groups[+cl].name + '»?')){ groups[+cl].ids = []; saveGroups(); renderGroups(); } }
   if(dl !== null){ if(confirm('Удалить подборку «' + groups[+dl].name + '»?')){ groups.splice(+dl, 1); saveGroups(); renderGroups(); } }
 });
